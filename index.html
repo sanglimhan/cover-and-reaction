@@ -315,8 +315,11 @@ works:[
 ]}};
 const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/* artist url slugs from English names */
+function slug(n){const a=ART[names[n-1]];return (a&&a.en?a.en:'artist-'+pad(n)).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');}
+function slugIdx(h){for(let i=1;i<=names.length;i++)if(slug(i)===h)return i;return 0;}
 /* works grid */
-$('wgrid').innerHTML=names.map((n,i)=>{const a=ART[n];const vis=a&&a.rep?`<img src="${a.rep}" alt="" style="width:100%;aspect-ratio:4/3;object-fit:cover;border:1px solid #5A62D6">`:`<div class="ph mono"><span>[대표 작품 이미지]</span><span>${pad(i+1)}</span></div>`;return `<a class="wcard" href="#artist-${pad(i+1)}">${vis}<div class="row"><span class="nm">${n}</span><span class="go">→</span></div><span class="ttl">${a&&a.titles?a.titles:'[작품명 1] · [작품명 2]'}</span></a>`}).join('');
+$('wgrid').innerHTML=names.map((n,i)=>{const a=ART[n];const vis=a&&a.rep?`<img src="${a.rep}" alt="" style="width:100%;aspect-ratio:4/3;object-fit:cover;border:1px solid #5A62D6">`:`<div class="ph mono"><span>[대표 작품 이미지]</span><span>${pad(i+1)}</span></div>`;return `<a class="wcard" href="#${slug(i+1)}">${vis}<div class="row"><span class="nm">${n}</span><span class="go">→</span></div><span class="ttl">${a&&a.titles?a.titles:'[작품명 1] · [작품명 2]'}</span></a>`}).join('');
 
 /* archive grid */
 const arch=[['w','images/a16.jpg'],['h','images/a04.jpg'],['h','images/a06.jpg'],['h','images/a23.jpg'],['h','images/a12.jpg'],['h','images/a05.jpg'],['h','images/a25.jpg'],['','images/a15.jpg'],['','images/a21.jpg'],['','images/a26.jpg'],['h','images/a01.jpg'],['h','images/a22.jpg'],['h','images/a17.jpg'],['h','images/a20.jpg'],['h','images/a02.jpg'],['h','images/a14.jpg'],['h','images/a24.jpg'],['h','images/a11.jpg'],['h','images/a19.jpg'],['h','images/a08.jpg'],['h','images/a10.jpg'],['h','images/a03.jpg'],['w','images/a13.jpg'],['','images/a07.jpg'],['','images/a09.jpg'],['','images/a18.jpg']];
@@ -377,8 +380,8 @@ function showArtist(n){
   const ig=$('a-ig'),web=$('a-web');
   if(info){ig.hidden=!info.ig;if(info.ig){ig.href='https://www.instagram.com/'+info.ig+'/';ig.textContent='Instagram @'+info.ig+' ↗';}web.hidden=!info.web;if(info.web)web.href=info.web;}
   else{ig.hidden=false;ig.href='#';ig.textContent='Instagram ↗';web.hidden=false;web.href='#';}
-  $('a-prev').href='#artist-'+pad(p+1);$('a-prev').querySelector('.n').textContent=names[p];
-  $('a-next').href='#artist-'+pad(q+1);$('a-next').querySelector('.n').textContent=names[q];
+  $('a-prev').href='#'+slug(p+1);$('a-prev').querySelector('.n').textContent=names[p];
+  $('a-next').href='#'+slug(q+1);$('a-next').querySelector('.n').textContent=names[q];
   $('a-intro').innerHTML=info&&info.intro?`<section style="display:flex;flex-wrap:wrap;gap:24px 64px;padding:56px 0;border-bottom:1px solid var(--line2)"><div style="flex:1 1 260px;display:flex;flex-direction:column;gap:8px"><h2 style="margin:0;font-size:30px;font-weight:700;line-height:1.3;letter-spacing:-.02em">${info.series}</h2><span class="mono" style="font-size:15px;color:var(--mute)">${info.seriesSub||''}</span></div><div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:20px;font-size:18px;line-height:1.85;color:#EFEBFD">${info.intro.map(p=>`<p style="margin:0">${p}</p>`).join('')}</div></section>`:'';
   const ws=info&&info.works?info.works:[null,null];
   $('a-works').innerHTML=ws.map((d,k)=>workHTML(k,d)).join('');bindWorks();
@@ -393,7 +396,7 @@ function route(){
   if(h==='about'){view='about';nav='about';}
   else if(h==='archive'){view='archive';nav='archive';}
   else if(h==='visit'){view='visit';nav='visit';}
-  else if(/^artist-\d+$/.test(h)){view='artist';nav='works';showArtist(parseInt(h.slice(7),10));}
+  else if(slugIdx(h)>0||/^artist-\d+$/.test(h)){view='artist';nav='works';showArtist(slugIdx(h)||parseInt(h.slice(7),10));}
   else if(h==='works'){nav='works';anchor='works-sec';}
   if(view!=='artist')document.title='COVER & REACTION — 커버 앤 리액션';
   views.forEach(v=>$('v-'+v).hidden=v!==view);
